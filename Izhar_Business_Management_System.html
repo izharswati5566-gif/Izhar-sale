@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Izhar Business Management System</title>
+<style>
+:root{--navy:#142b49;--blue:#245b91;--bg:#f3f6fa;--line:#dce4ee;--muted:#65758b;--green:#16834b;--red:#b33b3b}
+*{box-sizing:border-box}body{margin:0;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:#182638}
+header{background:linear-gradient(120deg,#10243d,#245b91);color:white;padding:22px 18px 18px}header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#d5e4f5;font-size:12px}
+main{max-width:1000px;margin:auto;padding:16px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:10px;padding:11px 14px;color:var(--navy);font-weight:650}.tabs button.active{background:var(--navy);color:white}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:14px}.card small{color:var(--muted)}.card strong{display:block;font-size:20px;margin-top:5px}
+.panel h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:650}input,select,textarea{width:100%;border:1px solid #cbd6e2;border-radius:9px;padding:11px;font:inherit;background:white;color:#172638}button.primary{border:0;border-radius:9px;background:var(--blue);color:white;font-weight:700;padding:12px 16px;margin-top:12px}button.danger{border:0;background:#fbe9e9;color:var(--red);border-radius:8px;padding:7px 10px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:11px;text-transform:uppercase}.right{text-align:right}.muted{color:var(--muted);font-size:12px}.hidden{display:none}.empty{padding:22px;text-align:center;color:var(--muted)}.pill{display:inline-block;background:#e8f4ed;color:var(--green);padding:3px 8px;border-radius:99px;font-size:11px}
+@media(max-width:620px){.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}table{font-size:12px}th,td{padding:8px 4px}.hide-mobile{display:none}}
+</style></head>
+<body>
+<header><h1>IZHAR</h1><p>BUSINESS MANAGEMENT SYSTEM · KENYA · KES</p></header>
+<main>
+<div class="tabs">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="containers">Containers</button><button data-tab="sales">Daily Sales</button><button data-tab="expenses">Expenses</button><button data-tab="reports">Reports</button>
+</div>
+<section id="dashboard">
+<div class="cards">
+<div class="card"><small>Total sales</small><strong id="dSales">KES 0</strong></div>
+<div class="card"><small>Received</small><strong id="dPaid">KES 0</strong></div>
+<div class="card"><small>Customer balance</small><strong id="dBalance">KES 0</strong></div>
+<div class="card"><small>Expenses</small><strong id="dExpense">KES 0</strong></div>
+<div class="card"><small>Net received after expenses</small><strong id="dNet">KES 0</strong></div>
+<div class="card"><small>Containers</small><strong id="dContainers">0</strong></div>
+</div>
+<div class="panel"><h2>Recent activity</h2><div id="recent" class="empty">No entries yet. Add a container, sale or expense to begin.</div></div>
+</section>
+<section id="containers" class="hidden">
+<div class="panel"><h2>Add container</h2><div class="grid">
+<div class="field"><label>Container number</label><input id="cNumber" placeholder="e.g. ABCU1234567"></div>
+<div class="field"><label>Container date</label><input id="cDate" type="date"></div></div><button class="primary" onclick="addContainer()">Save container</button>
+<p class="muted">Only container number and date are recorded. Sales can be linked to a container later.</p>
+<table><thead><tr><th>Container number</th><th>Date</th><th class="right">Total sales</th><th></th></tr></thead><tbody id="containerRows"></tbody></table></div>
+</section>
+<section id="sales" class="hidden">
+<div class="panel"><h2>Add daily sale</h2><div class="grid">
+<div class="field"><label>Date</label><input id="sDate" type="date"></div>
+<div class="field"><label>Container</label><select id="sContainer"><option value="">No container selected</option></select></div>
+<div class="field"><label>Customer name</label><input id="sCustomer" placeholder="Customer name"></div>
+<div class="field"><label>Sale amount (KES)</label><input id="sAmount" type="number" min="0" step="0.01" placeholder="0"></div>
+<div class="field"><label>Received payment (KES)</label><input id="sPaid" type="number" min="0" step="0.01" placeholder="0"></div>
+<div class="field"><label>Payment reference / receipt (optional)</label><input id="sRef" placeholder="Receipt or reference number"></div>
+</div><button class="primary" onclick="addSale()">Save sale</button>
+<table><thead><tr><th>Date / Customer</th><th>Container</th><th class="right">Sale</th><th class="right">Paid</th><th class="right">Balance</th><th></th></tr></thead><tbody id="saleRows"></tbody></table></div>
+</section>
+<section id="expenses" class="hidden">
+<div class="panel"><h2>Add expense</h2><div class="grid">
+<div class="field"><label>Date</label><input id="eDate" type="date"></div>
+<div class="field"><label>Description</label><input id="eDesc" placeholder="e.g. Offloading, transport, fuel"></div>
+<div class="field"><label>Amount (KES)</label><input id="eAmount" type="number" min="0" step="0.01" placeholder="0"></div>
+</div><button class="primary" onclick="addExpense()">Save expense</button>
+<table><thead><tr><th>Date</th><th>Description</th><th class="right">Amount</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+</section>
+<section id="reports" class="hidden"><div class="panel"><h2>Business summary</h2><div id="reportSummary"></div><p class="muted">All figures are in Kenyan Shillings (KES). Customer balance is sales less payments recorded against sales.</p><button class="primary" onclick="exportCSV()">Export entries as CSV</button></div></section>
+<p class="muted" style="text-align:center;margin:16px 0">Prototype · Data is saved in this browser on this device only. Not yet cloud-synced or password-protected.</p>
+</main>
+<script>
+const KEY='izhar_bms_v1';let db=JSON.parse(localStorage.getItem(KEY)||'{"containers":[],"sales":[],"expenses":[]}');
+const $=id=>document.getElementById(id), money=n=>'KES '+Number(n||0).toLocaleString('en-KE',{maximumFractionDigits:2});
+const today=new Date().toISOString().slice(0,10);['cDate','sDate','eDate'].forEach(x=>$(x).value=today);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function addContainer(){let number=$('cNumber').value.trim(),date=$('cDate').value;if(!number||!date)return alert('Enter container number and date.');if(db.containers.some(x=>x.number.toLowerCase()===number.toLowerCase()))return alert('This container number already exists.');db.containers.push({id:Date.now(),number,date});$('cNumber').value='';save()}
+function addSale(){let date=$('sDate').value,customer=$('sCustomer').value.trim(),amount=+$('sAmount').value,paid=+$('sPaid').value,containerId=$('sContainer').value;if(!date||!customer||amount<=0||paid<0)return alert('Enter date, customer, a sale amount above zero and a valid payment.');if(paid>amount)return alert('Payment cannot be greater than this sale.');db.sales.push({id:Date.now(),date,customer,amount,paid,ref:$('sRef').value.trim(),containerId});['sCustomer','sAmount','sPaid','sRef'].forEach(x=>$(x).value='');save()}
+function addExpense(){let date=$('eDate').value,desc=$('eDesc').value.trim(),amount=+$('eAmount').value;if(!date||!desc||amount<=0)return alert('Enter date, description and amount above zero.');db.expenses.push({id:Date.now(),date,desc,amount});$('eDesc').value='';$('eAmount').value='';save()}
+function del(type,id){if(confirm('Delete this entry?')){db[type]=db[type].filter(x=>x.id!==id);save()}}
+function render(){
+let sales=db.sales.reduce((a,x)=>a+x.amount,0),paid=db.sales.reduce((a,x)=>a+x.paid,0),bal=sales-paid,exp=db.expenses.reduce((a,x)=>a+x.amount,0);
+$('dSales').textContent=money(sales);$('dPaid').textContent=money(paid);$('dBalance').textContent=money(bal);$('dExpense').textContent=money(exp);$('dNet').textContent=money(paid-exp);$('dContainers').textContent=db.containers.length;
+$('containerRows').innerHTML=db.containers.map(c=>`<tr><td>${esc(c.number)}</td><td>${c.date}</td><td class="right">${money(db.sales.filter(s=>s.containerId==c.id).reduce((a,s)=>a+s.amount,0))}</td><td><button class="danger" onclick="del('containers',${c.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No containers yet</td></tr>';
+$('sContainer').innerHTML='<option value="">No container selected</option>'+db.containers.map(c=>`<option value="${c.id}">${esc(c.number)} · ${c.date}</option>`).join('');
+$('saleRows').innerHTML=db.sales.slice().reverse().map(s=>`<tr><td>${s.date}<br>${esc(s.customer)}<br><span class="muted">${esc(s.ref||'')}</span></td><td>${esc(db.containers.find(c=>c.id==s.containerId)?.number||'—')}</td><td class="right">${money(s.amount)}</td><td class="right">${money(s.paid)}</td><td class="right">${money(s.amount-s.paid)}</td><td><button class="danger" onclick="del('sales',${s.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No sales yet</td></tr>';
+$('expenseRows').innerHTML=db.expenses.slice().reverse().map(e=>`<tr><td>${e.date}</td><td>${esc(e.desc)}</td><td class="right">${money(e.amount)}</td><td><button class="danger" onclick="del('expenses',${e.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No expenses yet</td></tr>';
+$('recent').innerHTML=db.sales.length||db.expenses.length?`<p>${db.sales.length} sales recorded · ${db.expenses.length} expenses recorded</p><p class="muted">Total sales ${money(sales)} · Expenses ${money(exp)}</p>`:'No entries yet. Add a container, sale or expense to begin.';
+$('reportSummary').innerHTML=`<table><tr><th>Total sales</th><td class="right">${money(sales)}</td></tr><tr><th>Payments received</th><td class="right">${money(paid)}</td></tr><tr><th>Customer balance</th><td class="right">${money(bal)}</td></tr><tr><th>Expenses</th><td class="right">${money(exp)}</td></tr><tr><th>Received less expenses</th><td class="right">${money(paid-exp)}</td></tr></table>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['dashboard','containers','sales','expenses','reports'].forEach(t=>$(t).classList.toggle('hidden',t!==b.dataset.tab))});
+function exportCSV(){let rows=[['Type','Date','Container','Customer/Description','Sale','Paid','Balance/Expense','Reference'],...db.sales.map(s=>['Sale',s.date,db.containers.find(c=>c.id==s.containerId)?.number||'',s.customer,s.amount,s.paid,s.amount-s.paid,s.ref]),...db.expenses.map(e=>['Expense',e.date,'',e.desc,'','','',e.amount]),...db.containers.map(c=>['Container',c.date,c.number,'','','','',''])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Izhar_Business_Report.csv';a.click();URL.revokeObjectURL(a.href)}
+render();
+</script></body></html>
